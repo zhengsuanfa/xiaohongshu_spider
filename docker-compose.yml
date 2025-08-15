@@ -1,0 +1,46 @@
+version: '3.8'
+
+services:
+  xiaohongshu-spider:
+    build: .
+    container_name: xiaohongshu-spider
+    ports:
+      - "8080:8080"
+    volumes:
+      - ./web_results.json:/app/web_results.json
+      - ./logs:/app/logs
+    environment:
+      - FLASK_ENV=production
+      - PYTHONUNBUFFERED=1
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8080/api/status"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+    networks:
+      - spider-network
+
+  nginx:
+    image: nginx:alpine
+    container_name: xiaohongshu-nginx
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./nginx.conf:/etc/nginx/nginx.conf
+      - ./ssl:/etc/nginx/ssl
+    depends_on:
+      - xiaohongshu-spider
+    restart: unless-stopped
+    networks:
+      - spider-network
+
+networks:
+  spider-network:
+    driver: bridge
+
+volumes:
+  web_results:
+  logs:

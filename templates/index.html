@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>小红书爬虫 - Web界面</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.7.2/font/bootstrap-icons.css" rel="stylesheet">
+    <link href="{{ url_for('static', filename='css/style.css') }}" rel="stylesheet">
+</head>
+<body>
+    <div class="container-fluid">
+        <!-- 头部 -->
+        <header class="bg-primary text-white py-4 mb-4">
+            <div class="container">
+                <div class="row align-items-center">
+                    <div class="col-md-8">
+                        <h1 class="mb-0">
+                            <i class="bi bi-robot"></i> 小红书爬虫
+                        </h1>
+                        <p class="mb-0 mt-2">智能数据采集工具</p>
+                    </div>
+                    <div class="col-md-4 text-end">
+                        <div class="status-indicator">
+                            <span id="statusText">就绪</span>
+                            <div class="status-dot" id="statusDot"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <div class="container">
+            <!-- 控制面板 -->
+            <div class="row mb-4">
+                <div class="col-lg-8">
+                    <div class="card shadow-sm">
+                        <div class="card-header bg-light">
+                            <h5 class="mb-0">
+                                <i class="bi bi-gear"></i> 爬虫控制
+                            </h5>
+                        </div>
+                        <div class="card-body">
+                            <div class="row">
+                                <div class="col-md-8">
+                                    <div class="input-group mb-3">
+                                        <span class="input-group-text">
+                                            <i class="bi bi-search"></i>
+                                        </span>
+                                        <input type="text" class="form-control" id="keywordInput" 
+                                               placeholder="请输入搜索关键词，如：心理学、美食、旅行...">
+                                        <button class="btn btn-primary" type="button" id="startBtn">
+                                            <i class="bi bi-play-fill"></i> 开始爬取
+                                        </button>
+                                    </div>
+                                    
+                                    <!-- 笔记数量选择器 -->
+                                    <div class="row mb-3">
+                                        <div class="col-md-6">
+                                            <label for="noteCountInput" class="form-label">
+                                                <i class="bi bi-list-ol"></i> 爬取笔记数量
+                                            </label>
+                                            <div class="input-group">
+                                                <input type="number" class="form-control" id="noteCountInput" 
+                                                       value="10" min="1" max="50" step="1">
+                                                <span class="input-group-text">条</span>
+                                            </div>
+                                            <div class="form-text">建议选择1-50条，默认10条</div>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <label class="form-label">
+                                                <i class="bi bi-speedometer2"></i> 快速选择
+                                            </label>
+                                            <div class="d-flex gap-2">
+                                                <button type="button" class="btn btn-outline-secondary btn-sm" onclick="setNoteCount(5)" title="设置爬取5条笔记">5条</button>
+                                                <button type="button" class="btn btn-outline-secondary btn-sm" onclick="setNoteCount(10)" title="设置爬取10条笔记">10条</button>
+                                                <button type="button" class="btn btn-outline-secondary btn-sm" onclick="setNoteCount(20)" title="设置爬取20条笔记">20条</button>
+                                                <button type="button" class="btn btn-outline-secondary btn-sm" onclick="setNoteCount(30)" title="设置爬取30条笔记">30条</button>
+                                            </div>
+                                            <div class="form-text">点击按钮快速设置笔记数量</div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-md-4">
+                                    <button class="btn btn-danger w-100" type="button" id="stopBtn" disabled>
+                                        <i class="bi bi-stop-fill"></i> 停止爬取
+                                    </button>
+                                </div>
+                            </div>
+                            
+                            <!-- 进度条 -->
+                            <div class="progress mb-3" style="height: 25px;">
+                                <div class="progress-bar progress-bar-striped progress-bar-animated" 
+                                     id="progressBar" role="progressbar" style="width: 0%">
+                                    0%
+                                </div>
+                            </div>
+                            
+                            <!-- 状态信息 -->
+                            <div class="alert alert-info" id="statusAlert">
+                                <i class="bi bi-info-circle"></i> 请输入搜索关键词并点击开始爬取
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="col-lg-4">
+                    <div class="card shadow-sm">
+                        <div class="card-header bg-light">
+                            <h5 class="mb-0">
+                                <i class="bi bi-info-circle"></i> 使用说明
+                            </h5>
+                        </div>
+                        <div class="card-body">
+                            <ol class="mb-0">
+                                <li>输入要搜索的关键词</li>
+                                <li>点击"开始爬取"按钮</li>
+                                <li>等待浏览器自动启动</li>
+                                <li>在浏览器中手动登录小红书</li>
+                                <li>等待爬取完成</li>
+                                <li>下载结果文件</li>
+                            </ol>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 结果显示 -->
+            <div class="row">
+                <div class="col-12">
+                    <div class="card shadow-sm">
+                        <div class="card-header bg-light d-flex justify-content-between align-items-center">
+                            <h5 class="mb-0">
+                                <i class="bi bi-list-ul"></i> 爬取结果
+                                <span class="badge bg-primary ms-2" id="resultCount">0</span>
+                            </h5>
+                            <div class="d-flex gap-2">
+                                <button class="btn btn-warning btn-sm" id="clearBtn" disabled>
+                                    <i class="bi bi-trash"></i> 清除结果
+                                </button>
+                                <button class="btn btn-success btn-sm" id="downloadBtn" disabled>
+                                    <i class="bi bi-download"></i> 下载结果
+                                </button>
+                            </div>
+                        </div>
+                        <div class="card-body">
+                            <div id="resultsContainer">
+                                <div class="text-center text-muted py-5">
+                                    <i class="bi bi-inbox display-1"></i>
+                                    <p class="mt-3">暂无结果，请先运行爬虫</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 加载动画 -->
+    <div class="loading-overlay" id="loadingOverlay" style="display: none;">
+        <div class="loading-content">
+            <div class="spinner-border text-primary" role="status">
+                <span class="visually-hidden">加载中...</span>
+            </div>
+            <p class="mt-3 text-white">正在处理，请稍候...</p>
+        </div>
+    </div>
+
+    <!-- Toast 通知 -->
+    <div class="toast-container position-fixed bottom-0 end-0 p-3">
+        <div id="toast" class="toast" role="alert" aria-live="assertive" aria-atomic="true">
+            <div class="toast-header">
+                <i class="bi bi-info-circle text-primary me-2"></i>
+                <strong class="me-auto">通知</strong>
+                <button type="button" class="btn-close" data-bs-dismiss="toast"></button>
+            </div>
+            <div class="toast-body" id="toastBody">
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
+</html>

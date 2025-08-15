@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>测试快速选择功能</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.7.2/font/bootstrap-icons.css" rel="stylesheet">
+    <style>
+        .border-success { border-color: #28a745 !important; }
+        .border-danger { border-color: #dc3545 !important; }
+        .border-warning { border-color: #ffc107 !important; }
+    </style>
+</head>
+<body>
+    <div class="container mt-5">
+        <h2>🧪 测试快速选择功能</h2>
+        
+        <div class="card">
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-6">
+                        <label for="noteCountInput" class="form-label">
+                            <i class="bi bi-list-ol"></i> 爬取笔记数量
+                        </label>
+                        <div class="input-group">
+                            <input type="number" class="form-control" id="noteCountInput" 
+                                   value="10" min="1" max="50" step="1">
+                            <span class="input-group-text">条</span>
+                        </div>
+                        <div class="form-text">建议选择1-50条，默认10条</div>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label">
+                            <i class="bi bi-speedometer2"></i> 快速选择
+                        </label>
+                        <div class="d-flex gap-2">
+                            <button type="button" class="btn btn-outline-secondary btn-sm" onclick="setNoteCount(5)" title="设置爬取5条笔记">5条</button>
+                            <button type="button" class="btn btn-outline-secondary btn-sm" onclick="setNoteCount(10)" title="设置爬取10条笔记">10条</button>
+                            <button type="button" class="btn btn-outline-secondary btn-sm" onclick="setNoteCount(20)" title="设置爬取20条笔记">20条</button>
+                            <button type="button" class="btn btn-outline-secondary btn-sm" onclick="setNoteCount(30)" title="设置爬取30条笔记">30条</button>
+                        </div>
+                        <div class="form-text">点击按钮快速设置笔记数量</div>
+                    </div>
+                </div>
+                
+                <div class="mt-3">
+                    <button class="btn btn-primary" onclick="testQuickSelect()">测试快速选择</button>
+                    <button class="btn btn-success" onclick="getCurrentValue()">获取当前值</button>
+                    <button class="btn btn-warning" onclick="testValidation()">测试验证</button>
+                </div>
+                
+                <div id="testResult" class="mt-3"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 全局函数，模拟SpiderController的setNoteCount方法
+        function setNoteCount(count) {
+            const input = document.getElementById('noteCountInput');
+            input.value = count;
+            
+            // 添加视觉反馈
+            input.classList.add('border-success');
+            setTimeout(() => {
+                input.classList.remove('border-success');
+            }, 1000);
+            
+            // 验证输入
+            validateNoteCount();
+            
+            // 显示成功提示
+            showResult(`✅ 已设置爬取 ${count} 条笔记`, 'success');
+        }
+
+        // 验证笔记数量输入
+        function validateNoteCount() {
+            const input = document.getElementById('noteCountInput');
+            const value = parseInt(input.value);
+            
+            // 移除之前的样式
+            input.classList.remove('border-danger', 'border-warning', 'border-success');
+            
+            if (value < 1) {
+                input.value = 1;
+                input.classList.add('border-danger');
+                showResult('❌ 笔记数量不能少于1条，已自动调整为1', 'danger');
+            } else if (value > 50) {
+                input.value = 50;
+                input.classList.add('border-danger');
+                showResult('❌ 笔记数量不能超过50条，已自动调整为50', 'danger');
+            } else if (value >= 1 && value <= 50) {
+                input.classList.add('border-success');
+                // 1秒后移除成功样式
+                setTimeout(() => {
+                    input.classList.remove('border-success');
+                }, 1000);
+            }
+        }
+
+        // 测试快速选择功能
+        function testQuickSelect() {
+            showResult('<h5>🧪 测试快速选择功能:</h5>', 'info');
+            
+            const testCounts = [5, 10, 20, 30];
+            let result = '<ul>';
+            
+            testCounts.forEach((count, index) => {
+                setTimeout(() => {
+                    setNoteCount(count);
+                    result += `<li>测试 ${count} 条 → 当前值: ${document.getElementById('noteCountInput').value}</li>`;
+                    if (index === testCounts.length - 1) {
+                        setTimeout(() => {
+                            showResult(result + '</ul><br>✅ 快速选择功能测试完成！', 'success');
+                        }, 1000);
+                    }
+                }, index * 1000);
+            });
+        }
+
+        // 测试验证功能
+        function testValidation() {
+            const input = document.getElementById('noteCountInput');
+            const testValues = [0, -1, 51, 100, 25];
+            
+            let result = '<h5>🧪 验证功能测试结果:</h5><ul>';
+            for (let value of testValues) {
+                input.value = value;
+                validateNoteCount();
+                result += `<li>输入 ${value} → 结果 ${input.value}</li>`;
+            }
+            result += '</ul>';
+            
+            showResult(result, 'info');
+        }
+
+        // 获取当前值
+        function getCurrentValue() {
+            const value = document.getElementById('noteCountInput').value;
+            showResult(`📊 当前笔记数量: ${value} 条`, 'info');
+        }
+
+        // 显示结果
+        function showResult(message, type = 'info') {
+            const resultDiv = document.getElementById('testResult');
+            resultDiv.innerHTML = `<div class="alert alert-${type}">${message}</div>`;
+        }
+
+        // 页面加载完成后绑定事件
+        document.addEventListener('DOMContentLoaded', function() {
+            const input = document.getElementById('noteCountInput');
+            input.addEventListener('input', validateNoteCount);
+            
+            showResult('✅ 快速选择功能测试页面已加载完成！<br>点击快速选择按钮测试功能', 'success');
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,14 @@
+[
+  {
+    "name": "cookie_name_1",
+    "value": "cookie_value_1",
+    "domain": ".xiaohongshu.com",
+    "path": "/"
+  },
+  {
+    "name": "cookie_name_2", 
+    "value": "cookie_value_2",
+    "domain": ".xiaohongshu.com",
+    "path": "/"
+  }
+]

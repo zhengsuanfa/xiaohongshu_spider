@@ -1,0 +1,28 @@
+# These owners will be the default owners for everything in
+# the repo. Unless a later match takes precedence,
+# @global-owner1 and @global-owner2 will be requested for
+# review when someone opens a pull request.
+
+*       @your-username
+
+# Order is important; the last matching pattern takes precedence
+# over more specific patterns.
+
+# Core spider functionality
+xiaohongshu_spider.py    @your-username
+config.py                @your-username
+
+# Web interface
+app.py                   @your-username
+templates/               @your-username
+static/                  @your-username
+
+# Docker and deployment
+Dockerfile               @your-username
+docker-compose.yml       @your-username
+deploy.sh                @your-username
+
+# Documentation
+README.md                @your-username
+DEPLOYMENT.md            @your-username
+CONTRIBUTING.md          @your-username

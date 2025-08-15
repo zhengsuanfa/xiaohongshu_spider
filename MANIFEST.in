@@ -1,0 +1,34 @@
+include README.md
+include LICENSE
+include requirements.txt
+include DEPLOYMENT.md
+include CONTRIBUTING.md
+include CODE_OF_CONDUCT.md
+include SECURITY.md
+
+recursive-include templates *
+recursive-include static *
+recursive-include docs *
+
+exclude .git*
+exclude .github*
+exclude .venv*
+exclude __pycache__*
+exclude *.pyc
+exclude *.pyo
+exclude *.pyd
+exclude .pytest_cache*
+exclude .coverage
+exclude htmlcov*
+exclude .mypy_cache*
+exclude .tox*
+exclude build*
+exclude dist*
+exclude *.egg-info*
+exclude .DS_Store
+exclude Thumbs.db
+exclude *.log
+exclude cookies.json
+exclude web_results.json
+exclude result.json
+exclude spider.log
